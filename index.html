@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>French Verbs - Audio Master Quiz</title>
+    <style>
+        :root {
+            --bg-color: #000000;
+            --sidebar-bg: #0d0d0d;
+            --card-bg: #0a0a0a;
+            --neon-jade: #00ffa3;
+            --neon-red: #ff3b30;
+            --neon-blue: #00e5ff;
+            --text-color: #ffffff;
+            --text-muted: #888888;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: row;
+            margin: 0;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* SEITENLEISTE (WIDGETS) */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid #222;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .sidebar h2 {
+            color: var(--neon-jade);
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0;
+            margin-bottom: 5px;
+        }
+
+        .widget {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .widget label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .widget select {
+            background-color: #1a1a1a;
+            color: #fff;
+            border: 1px solid #333;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 1rem;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .widget select:focus {
+            border-color: var(--neon-jade);
+        }
+
+        /* HAUPTBEREICH */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        h1 {
+            color: var(--neon-jade);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px rgba(0, 255, 163, 0.3);
+            text-align: center;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        /* KARTE */
+        .card-container {
+            width: 100%;
+            max-width: 480px;
+            height: 480px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border: 2px solid var(--neon-jade);
+            border-radius: 12px;
+            background-color: var(--card-bg);
+            box-shadow: 0 0 15px rgba(0, 255, 163, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card-face.correct {
+            border-color: var(--neon-jade) !important;
+            box-shadow: 0 0 25px rgba(0, 255, 163, 0.6);
+        }
+
+        .card-face.wrong {
+            border-color: var(--neon-red) !important;
+            box-shadow: 0 0 25px rgba(255, 59, 48, 0.6);
+        }
+
+        .card-front {
+            z-index: 2;
+        }
+
+        .verb-title {
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: var(--text-color);
+            margin-bottom: 15px;
+        }
+
+        .tense-tag {
+            font-size: 1.1rem;
+            color: var(--neon-jade);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 1px solid var(--neon-jade);
+            padding: 6px 16px;
+            border-radius: 20px;
+            background: rgba(0, 255, 163, 0.05);
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            justify-content: flex-start;
+            align-items: stretch;
+            overflow-y: auto;
+        }
+
+        .conjugation-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 4px;
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        .conjugation-row {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 3px;
+            font-size: 1.05rem;
+        }
+
+        .pronoun { color: var(--text-muted); }
+        .conjugated-form { color: var(--neon-jade); font-weight: bold; }
+
+        /* GRAMMATIK BOX */
+        .grammar-box {
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 3px solid var(--neon-blue);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: #d1d1d1;
+            text-align: left;
+            line-height: 1.4;
+        }
+
+        .grammar-box strong {
+            color: var(--neon-blue);
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+        }
+
+        .grammar-box .example {
+            margin-top: 8px;
+            font-style: italic;
+            color: var(--neon-jade);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            background: transparent;
+            color: var(--neon-jade);
+            border: 2px solid var(--neon-jade);
+            padding: 12px 25px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--neon-jade);
+            color: var(--bg-color);
+            box-shadow: 0 0 15px rgba(0, 255, 163, 0.3);
+        }
+
+        /* Stil für deaktivierten Button */
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            border-color: #555;
+            color: #555;
+        }
+
+        .btn-voice { background: rgba(0, 255, 163, 0.1); }
+        .btn-voice.recording {
+            animation: pulse 1.5s infinite;
+            border-color: var(--neon-red);
+            color: var(--neon-red);
+        }
+
+        .btn-audio {
+            margin-top: 15px;
+            padding: 8px 20px;
+            font-size: 0.9rem;
+            border-color: var(--neon-blue);
+            color: var(--neon-blue);
+            align-self: center;
+        }
+
+        .btn-audio:hover {
+            background: var(--neon-blue);
+            color: var(--bg-color);
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 59, 48, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0); }
+        }
+
+        .voice-output {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            min-height: 20px;
+            text-align: center;
+            max-width: 400px;
+        }
+
+        /* Mobile Ansicht */
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; border-right: none; border-bottom: 1px solid #222; padding: 20px; }
+            .main-content { padding-top: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- WIDGET-SEITENLEISTE -->
+    <div class="sidebar">
+        <div>
+            <h2>Einstellungen</h2>
+            <div style="font-size: 0.8rem; color: #666; margin-bottom: 20px;">Filtere die Flashcards</div>
+        </div>
+
+        <div class="widget">
+            <label for="verb-select">Verb auswählen</label>
+            <select id="verb-select" onchange="nextCard()">
+                <option value="random">🎲 Alle Verben (Zufall)</option>
+                <option value="Avoir">Avoir</option>
+                <option value="Aller">Aller</option>
+                <option value="Faire">Faire</option>
+                <option value="Dire">Dire</option>
+                <option value="Prendre">Prendre</option>
+                <option value="Pouvoir">Pouvoir</option>
+                <option value="Vouloir">Vouloir</option>
+                <option value="Savoir">Savoir</option>
+            </select>
+        </div>
+
+        <div class="widget">
+            <label for="tense-select">Zeitform auswählen</label>
+            <select id="tense-select" onchange="nextCard()">
+                <option value="random">🎲 Alle Zeiten (Zufall)</option>
+                <option value="Présent">Présent</option>
+                <option value="Passé composé">Passé composé</option>
+                <option value="Futur proche">Futur proche</option>
+                <option value="Futur simple">Futur simple</option>
+                <option value="Imparfait">Imparfait</option>
+                <option value="Conditionnel présent">Conditionnel présent</option>
+                <option value="Conditionnel passé">Conditionnel passé</option>
+                <option value="Subjonctif présent">Subjonctif présent</option>
+                <option value="Subjonctif passé">Subjonctif passé</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- HAUPTBEREICH (KARTE & STEUERUNG) -->
+    <div class="main-content">
+        <h1>Verbe Voice Master</h1>
+        <div class="subtitle">Interaktives Training für CLB 5 Niveau</div>
+
+        <div class="card-container" onclick="flipCard()">
+            <div class="card" id="quiz-card">
+                <!-- VORDERSEITE -->
+                <div class="card-face card-front" id="front-face">
+                    <div class="verb-title" id="front-verb">Laden...</div>
+                    <div class="tense-tag" id="front-tense">...</div>
+                </div>
+                <!-- RÜCKSEITE -->
+                <div class="card-face card-back" id="back-face">
+                    <div style="text-align: center; margin-bottom: 5px;">
+                        <strong id="back-verb-title" style="color: white; font-size: 1.4rem;">...</strong> 
+                        <span id="back-tense-title" style="color: var(--neon-jade); font-size: 0.9rem;">(...)</span>
+                    </div>
+                    
+                    <div class="conjugation-grid" id="back-conjugations">
+                        <!-- Dynamisch geladen -->
+                    </div>
+
+                    <!-- GRAMMATIK-BOX -->
+                    <div class="grammar-box" id="grammar-container">
+                        <!-- Dynamisch geladen -->
+                    </div>
+
+                    <button class="btn btn-audio" onclick="playPronunciation(event)">🔊 Vorlesen</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="voice-output" id="speech-transcript">Mikrofon bereit...</div>
+
+        <div class="controls">
+            <!-- NEUER BUTTON -->
+            <button class="btn" id="prev-btn" onclick="prevCard(event)" disabled>Vorherige Karte</button>
+            <button class="btn btn-voice" id="voice-btn" onclick="toggleListening(event)">Antwort einsprechen</button>
+            <button class="btn" onclick="nextCard(event)">Nächste Karte</button>
+        </div>
+    </div>
+
+    <script>
+        const grammarRules = {
+            "Présent": { rule: "Gegenwart. Wird verwendet für Handlungen, die im Moment des Sprechens stattfinden, allgemeine Wahrheiten oder regelmäßige Gewohnheiten.", example: "Je fais mes devoirs maintenant." },
+            "Passé composé": { rule: "Abgeschlossene Vergangenheit. Für einmalige, punktuelle oder vollständig abgeschlossene Ereignisse in der Vergangenheit.", example: "Hier, j'ai fait un gâteau." },
+            "Futur proche": { rule: "Nahe Zukunft. Für Vorhaben, feste Pläne oder Dinge, die unmittelbar bevorstehen (aller + Infinitiv).", example: "Je vais faire du sport ce soir." },
+            "Futur simple": { rule: "Zukunft. Für Vorhersagen, Vermutungen, Versprechen oder Handlungen in der ferneren Zukunft.", example: "Demain, je ferai un long voyage." },
+            "Imparfait": { rule: "Unvollendete Vergangenheit. Für Hintergrundbeschreibungen, Zustände oder sich wiederholende Gewohnheiten in der Vergangenheit.", example: "Quand j'étais jeune, je faisais beaucoup de vélo." },
+            "Conditionnel présent": { rule: "Gegenwartsbedingung. Drückt Wünsche, Höflichkeit, Ratschläge oder hypothetische Situationen aus (Was wäre, wenn...).", example: "Je ferais une pause si j'avais le temps." },
+            "Conditionnel passé": { rule: "Vergangenheitsbedingung. Drückt Bedauern oder eine irreale Bedingung in der Vergangenheit aus (Was wäre passiert, wenn...).", example: "J'aurais fait le devoir si j'avais su." },
+            "Subjonctif présent": { rule: "Subjektive Form. Wird nach bestimmten Ausdrücken des Willens, Gefühls, Zweifels oder der Notwendigkeit verwendet (meist mit 'que').", example: "Il faut que je fasse cela." },
+            "Subjonctif passé": { rule: "Subjektive Vergangenheit. Funktion wie beim Subjonctif présent, bezieht sich jedoch auf bereits in der Vergangenheit abgeschlossene Handlungen.", example: "Je suis content que j'aie fait cela." }
+        };
+
+        const verbData = [
+            {
+                verb: "Avoir",
+                tenses: {
+                    "Présent": [{ p: "J'", f: "ai" }, { p: "Tu", f: "as" }, { p: "Il/elle", f: "a" }, { p: "Nous", f: "avons" }, { p: "Vous", f: "avez" }, { p: "Ils/elles", f: "ont" }],
+                    "Passé composé": [{ p: "J'", f: "ai eu" }, { p: "Tu", f: "as eu" }, { p: "Il/elle", f: "a eu" }, { p: "Nous", f: "avons eu" }, { p: "Vous", f: "avez eu" }, { p: "Ils/elles", f: "ont eu" }],
+                    "Futur proche": [{ p: "Je", f: "vais avoir" }, { p: "Tu", f: "vas avoir" }, { p: "Il/elle", f: "va avoir" }, { p: "Nous", f: "allons avoir" }, { p: "Vous", f: "allez avoir" }, { p: "Ils/elles", f: "vont avoir" }],
+                    "Futur simple": [{ p: "J'", f: "aurai" }, { p: "Tu", f: "auras" }, { p: "Il/elle", f: "aura" }, { p: "Nous", f: "aurons" }, { p: "Vous", f: "aurez" }, { p: "Ils/elles", f: "auront" }],
+                    "Imparfait": [{ p: "J'", f: "avais" }, { p: "Tu", f: "avais" }, { p: "Il/elle", f: "avait" }, { p: "Nous", f: "avions" }, { p: "Vous", f: "aviez" }, { p: "Ils/elles", f: "avaient" }],
+                    "Conditionnel présent": [{ p: "J'", f: "aurais" }, { p: "Tu", f: "aurais" }, { p: "Il/elle", f: "aurait" }, { p: "Nous", f: "aurions" }, { p: "Vous", f: "auriez" }, { p: "Ils/elles", f: "auraient" }],
+                    "Conditionnel passé": [{ p: "J'", f: "aurais eu" }, { p: "Tu", f: "aurais eu" }, { p: "Il/elle", f: "aurait eu" }, { p: "Nous", f: "aurions eu" }, { p: "Vous", f: "auriez eu" }, { p: "Ils/elles", f: "auraient eu" }],
+                    "Subjonctif présent": [{ p: "que J'", f: "aie" }, { p: "que Tu", f: "aies" }, { p: "qu'Il/elle", f: "ait" }, { p: "que Nous", f: "ayons" }, { p: "que Vous", f: "ayez" }, { p: "qu'Ils/elles", f: "aient" }],
+                    "Subjonctif passé": [{ p: "que J'", f: "aie eu" }, { p: "que Tu", f: "aies eu" }, { p: "qu'Il/elle", f: "ait eu" }, { p: "que Nous", f: "ayons eu" }, { p: "que Vous", f: "ayez eu" }, { p: "qu'Ils/elles", f: "aient eu" }]
+                }
+            },
+            {
+                verb: "Aller",
+                tenses: {
+                    "Présent": [{ p: "Je", f: "vais" }, { p: "Tu", f: "vas" }, { p: "Il/elle", f: "va" }, { p: "Nous", f: "allons" }, { p: "Vous", f: "allez" }, { p: "Ils/elles", f: "vont" }],
+                    "Passé composé": [{ p: "Je", f: "suis allé" }, { p: "Tu", f: "es allé" }, { p: "Il/elle", f: "est allé" }, { p: "Nous", f: "sommes allés" }, { p: "Vous", f: "êtes allés" }, { p: "Ils/elles", f: "sont allés" }],
+                    "Futur proche": [{ p: "Je", f: "vais aller" }, { p: "Tu", f: "vas aller" }, { p: "Il/elle", f: "va aller" }, { p: "Nous", f: "allons aller" }, { p: "Vous", f: "allez aller" }, { p: "Ils/elles", f: "vont aller" }],
+                    "Futur simple": [{ p: "J'", f: "irai" }, { p: "Tu", f: "iras" }, { p: "Il/elle", f: "ira" }, { p: "Nous", f: "irons" }, { p: "Vous", f: "irez" }, { p: "Ils/elles", f: "iront" }],
+                    "Imparfait": [{ p: "Je", f: "allais" }, { p: "Tu", f: "allais" }, { p: "Il/elle", f: "allait" }, { p: "Nous", f: "allions" }, { p: "Vous", f: "alliez" }, { p: "Ils/elles", f: "allaient" }],
+                    "Conditionnel présent": [{ p: "Je", f: "irais" }, { p: "Tu", f: "irais" }, { p: "Il/elle", f: "irait" }, { p: "Nous", f: "irions" }, { p: "Vous", f: "iriez" }, { p: "Ils/elles", f: "iraient" }],
+                    "Conditionnel passé": [{ p: "Je", f: "serais allé" }, { p: "Tu", f: "serais allé" }, { p: "Il/elle", f: "serait allé" }, { p: "Nous", f: "serions allés" }, { p: "Vous", f: "seriez allés" }, { p: "Ils/elles", f: "seraient allés" }],
+                    "Subjonctif présent": [{ p: "que J'", f: "ailles" }, { p: "que Tu", f: "ailles" }, { p: "qu'Il/elle", f: "aille" }, { p: "que Nous", f: "allions" }, { p: "que Vous", f: "alliez" }, { p: "qu'Ils/elles", f: "aillent" }],
+                    "Subjonctif passé": [{ p: "que Je", f: "sois allé" }, { p: "que Tu", f: "sois allé" }, { p: "qu'Il/elle", f: "soit allé" }, { p: "que Nous", f: "soyons allés" }, { p: "que Vous", f: "soyez allés" }, { p: "qu'Ils/elles", f: "soient allés" }]
+                }
+            },
+            {
+                verb: "Faire",
+                tenses: {
+                    "Présent": [{ p: "Je", f: "fais" }, { p: "Tu", f: "fais" }, { p: "Il/elle", f: "fait" }, { p: "Nous", f: "faisons" }, { p: "Vous", f: "faites" }, { p: "Ils/elles", f: "font" }],
+                    "Passé composé": [{ p: "J'", f: "ai fait" }, { p: "Tu", f: "as fait" }, { p: "Il/elle", f: "a fait" }, { p: "Nous", f: "avons fait" }, { p: "Vous", f: "avez fait" }, { p: "Ils/elles", f: "ont fait" }],
+                    "Futur proche": [{ p: "Je", f: "vais faire" }, { p: "Tu", f: "vas faire" }, { p: "Il/elle", f: "va faire" }, { p: "Nous", f: "allons faire" }, { p: "Vous", f: "allez faire" }, { p: "Ils/elles", f: "vont faire" }],
+                    "Futur simple": [{ p: "Je", f: "ferai" }, { p: "Tu", f: "feras" }, { p: "Il/elle", f: "fera" }, { p: "Nous", f: "ferons" }, { p: "Vous", f: "ferez" }, { p: "Ils/elles", f: "feront" }],
+                    "Imparfait": [{ p: "Je", f: "faisais" }, { p: "Tu", f: "faisais" }, { p: "Il/elle", f: "faisait" }, { p: "Nous", f: "faisions" }, { p: "Vous", f: "faisiez" }, { p: "Ils/elles", f: "faisaient" }],
+                    "Conditionnel présent": [{ p: "Je", f: "ferais" }, { p: "Tu", f: "ferais" }, { p: "Il/elle", f: "ferait" }, { p: "Nous", f: "ferions" }, { p: "Vous", f: "feriez" }, { p: "Ils/elles", f: "feraient" }],
+                    "Conditionnel passé": [{ p: "J'", f: "aurais fait" }, { p: "Tu", f: "aurais fait" }, { p: "Il/elle", f: "aurait fait" }, { p: "Nous", f: "aurions fait" }, { p: "Vous", f: "auriez fait" }, { p: "Ils/elles", f: "auraient fait" }],
+                    "Subjonctif présent": [{ p: "que Je", f: "fasse" }, { p: "que Tu", f: "fasses" }, { p: "qu'Il/elle", f: "fasse" }, { p: "que Nous", f: "fassions" }, { p: "que Vous", f: "fassiez" }, { p: "qu'Ils/elles", f: "fassent" }],
+                    "Subjonctif passé": [{ p: "que J'", f: "aie fait" }, { p: "que Tu", f: "aies fait" }, { p: "qu'Il/elle", f: "ait fait" }, { p: "que Nous", f: "ayons fait" }, { p: "que Vous", f: "ayez fait" }, { p: "qu'Ils/elles", f: "aient fait" }]
+                }
+            },
+            {
+                verb: "Dire",
+                tenses: {
+                    "Présent": [{ p: "Je", f: "dis" }, { p: "Tu", f: "dis" }, { p: "Il/elle", f: "dit" }, { p: "Nous", f: "disons" }, { p: "Vous", f: "dites" }, { p: "Ils/elles", f: "disent" }],
+                    "Passé composé": [{ p: "J'", f: "ai dit" }, { p: "Tu", f: "as dit" }, { p: "Il/elle", f: "a dit" }, { p: "Nous", f: "avons dit" }, { p: "Vous", f: "avez dit" }, { p: "Ils/elles", f: "ont dit" }],
+                    "Futur proche": [{ p: "Je", f: "vais dire" }, { p: "Tu", f: "vas dire" }, { p: "Il/elle", f: "va dire" }, { p: "Nous", f: "allons dire" }, { p: "Vous", f: "allez dire" }, { p: "Ils/elles", f: "vont dire" }],
+                    "Futur simple": [{ p: "Je", f: "dirai" }, { p: "Tu", f: "diras" }, { p: "Il/elle", f: "dira" }, { p: "Nous", f: "dirons" }, { p: "Vous", f: "direz" }, { p: "Ils/elles", f: "diront" }],
+                    "Imparfait": [{ p: "Je", f: "disais" }, { p: "Tu", f: "disais" }, { p: "Il/elle", f: "disait" }, { p: "Nous", f: "disions" }, { p: "Vous", f: "disiez" }, { p: "Ils/elles", f: "disaient" }],
+                    "Conditionnel présent": [{ p: "Je", f: "dirais" }, { p: "Tu", f: "dirais" }, { p: "Il/elle", f: "dirait" }, { p: "Nous", f: "dirions" }, { p: "Vous", f: "diriez" }, { p: "Ils/elles", f: "diraient" }],
+                    "Conditionnel passé": [{ p: "J'", f: "aurais dit" }, { p: "Tu", f: "aurais dit" }, { p: "Il/elle", f: "aurait dit" }, { p: "Nous", f: "aurions dit" }, { p: "Vous", f: "auriez dit" }, { p: "Ils/elles", f: "auraient dit" }],
+                    "Subjonctif présent": [{ p: "que Je", f: "dise" }, { p: "que Tu", f: "dises" }, { p: "qu'Il/elle", f: "dise" }, { p: "que Nous", f: "disions" }, { p: "que Vous", f: "disiez" }, { p: "qu'Ils/elles", f: "disent" }],
+                    "Subjonctif passé": [{ p: "que J'", f: "aie dit" }, { p: "que Tu", f: "aies dit" }, { p: "qu'Il/elle", f: "ait dit" }, { p: "que Nous", f: "ayons dit" }, { p: "que Vous", f: "ayez dit" }, { p: "qu'Ils/elles", f: "aient dit" }]
+                }
+            },
+            {
+                verb: "Prendre",
+                tenses: {
+                    "Présent": [{ p: "Je", f: "prends" }, { p: "Tu", f: "prends" }, { p: "Il/elle", f: "prend" }, { p: "Nous", f: "prenons" }, { p: "Vous", f: "prenez" }, { p: "Ils/elles", f: "prennent" }],
+                    "Passé composé": [{ p: "J'", f: "ai pris" }, { p: "Tu", f: "as pris" }, { p: "Il/elle", f: "a pris" }, { p: "Nous", f: "avons pris" }, { p: "Vous", f: "avez pris" }, { p: "Ils/elles", f: "ont pris" }],
+                    "Futur proche": [{ p: "Je", f: "vais prendre" }, { p: "Tu", f: "vas prendre" }, { p: "Il/elle", f: "va prendre" }, { p: "Nous", f: "allons prendre" }, { p: "Vous", f: "allez prendre" }, { p: "Ils/elles", f: "vont prendre" }],
+                    "Futur simple": [{ p: "Je", f: "prendrai" }, { p: "Tu", f: "prendras" }, { p: "Il/elle", f: "prendra" }, { p: "Nous", f: "prendrons" }, { p: "Vous", f: "prendrez" }, { p: "Ils/elles", f: "prendront" }],
+                    "Imparfait": [{ p: "Je", f: "prenais" }, { p: "Tu", f: "prenais" }, { p: "Il/elle", f: "prenait" }, { p: "Nous", f: "prenions" }, { p: "Vous", f: "preniez" }, { p: "Ils/elles", f: "prenaient" }],
+                    "Conditionnel présent": [{ p: "Je", f: "prendrais" }, { p: "Tu", f: "prendrais" }, { p: "Il/elle", f: "prendrait" }, { p: "Nous", f: "prendrions" }, { p: "Vous", f: "prendriez" }, { p: "Ils/elles", f: "prendraient" }],
+                    "Conditionnel passé": [{ p: "J'", f: "aurais pris" }, { p: "Tu", f: "aurais pris" }, { p: "Il/elle", f: "aurait pris" }, { p: "Nous", f: "aurions pris" }, { p: "Vous", f: "auriez pris" }, { p: "Ils/elles", f: "auraient pris" }],
+                    "Subjonctif présent": [{ p: "que Je", f: "prenne" }, { p: "que Tu", f: "prennes" }, { p: "qu'Il/elle", f: "prenne" }, { p: "que Nous", f: "prenions" }, { p: "que Vous", f: "preniez" }, { p: "qu'Ils/elles", f: "prennent" }],
+                    "Subjonctif passé": [{ p: "que J'", f: "aie pris" }, { p: "que Tu", f: "aies pris" }, { p: "qu'Il/elle", f: "ait pris" }, { p: "que Nous", f: "ayons pris" }, { p: "que Vous", f: "ayez pris" }, { p: "qu'Ils/elles", f: "aient pris" }]
+                }
+            },
+            {
+                verb: "Pouvoir",
+                tenses: {
+                    "Présent": [{ p: "Je", f: "peux" }, { p: "Tu", f: "peux" }, { p: "Il/elle", f: "peut" }, { p: "Nous", f: "pouvons" }, { p: "Vous", f: "pouvez" }, { p: "Ils/elles", f: "peuvent" }],
+                    "Passé composé": [{ p: "J'", f: "ai pu" }, { p: "Tu", f: "as pu" }, { p: "Il/elle", f: "a pu" }, { p: "Nous", f: "avons pu" }, { p: "Vous", f: "avez pu" }, { p: "Ils/elles", f: "ont pu" }],
+                    "Futur proche": [{ p: "Je", f: "vais pouvoir" }, { p: "Tu", f: "vas pouvoir" }, { p: "Il/elle", f: "va pouvoir" }, { p: "Nous", f: "allons pouvoir" }, { p: "Vous", f: "allez pouvoir" }, { p: "Ils/elles", f: "vont pouvoir" }],
+                    "Futur simple": [{ p: "Je", f: "pourrai" }, { p: "Tu", f: "pourras" }, { p: "Il/elle", f: "pourra" }, { p: "Nous", f: "pourrons" }, { p: "Vous", f: "pourrez" }, { p: "Ils/elles", f: "pourront" }],
+                    "Imparfait": [{ p: "Je", f: "pouvais" }, { p: "Tu", f: "pouvais" }, { p: "Il/elle", f: "pouvait" }, { p: "Nous", f: "pouvions" }, { p: "Vous", f: "pouviez" }, { p: "Ils/elles", f: "pouvaient" }],
+                    "Conditionnel présent": [{ p: "Je", f: "pourrais" }, { p: "Tu", f: "pourrais" }, { p: "Il/elle", f: "pourrait" }, { p: "Nous", f: "pourrions" }, { p: "Vous", f: "pourriez" }, { p: "Ils/elles", f: "pourraient" }],
+                    "Conditionnel passé": [{ p: "J'", f: "aurais pu" }, { p: "Tu", f: "aurais pu" }, { p: "Il/elle", f: "aurait pu" }, { p: "Nous", f: "aurions pu" }, { p: "Vous", f: "auriez pu" }, { p: "Ils/elles", f: "auraient pu" }],
+                    "Subjonctif présent": [{ p: "que Je", f: "puisse" }, { p: "que Tu", f: "puisses" }, { p: "qu'Il/elle", f: "puisse" }, { p: "que Nous", f: "puissiez" }, { p: "que Vous", f: "puissiez" }, { p: "qu'Ils/elles", f: "puissent" }],
+                    "Subjonctif passé": [{ p: "que J'", f: "aie pu" }, { p: "que Tu", f: "aies pu" }, { p: "qu'Il/elle", f: "ait pu" }, { p: "que Nous", f: "ayons pu" }, { p: "que Vous", f: "ayez pu" }, { p: "qu'Ils/elles", f: "aient pu" }]
+                }
+            },
+            {
+                verb: "Vouloir",
+                tenses: {
+                    "Présent": [{ p: "Je", f: "veux" }, { p: "Tu", f: "veux" }, { p: "Il/elle", f: "veut" }, { p: "Nous", f: "voulons" }, { p: "Vous", f: "voulez" }, { p: "Ils/elles", f: "veulent" }],
+                    "Passé composé": [{ p: "J'", f: "ai voulu" }, { p: "Tu", f: "as voulu" }, { p: "Il/elle", f: "a voulu" }, { p: "Nous", f: "avons voulu" }, { p: "Vous", f: "avez voulu" }, { p: "Ils/elles", f: "ont voulu" }],
+                    "Futur proche": [{ p: "Je", f: "vais vouloir" }, { p: "Tu", f: "vas vouloir" }, { p: "Il/elle", f: "va vouloir" }, { p: "Nous", f: "allons vouloir" }, { p: "Vous", f: "allez vouloir" }, { p: "Ils/elles", f: "vont vouloir" }],
+                    "Futur simple": [{ p: "Je", f: "voudrai" }, { p: "Tu", f: "voudras" }, { p: "Il/elle", f: "voudra" }, { p: "Nous", f: "voudrons" }, { p: "Vous", f: "voudrez" }, { p: "Ils/elles", f: "voudront" }],
+                    "Imparfait": [{ p: "Je", f: "voulais" }, { p: "Tu", f: "voulais" }, { p: "Il/elle", f: "voulait" }, { p: "Nous", f: "voulions" }, { p: "Vous", f: "vouliez" }, { p: "Ils/elles", f: "voulaient" }],
+                    "Conditionnel présent": [{ p: "Je", f: "voudrais" }, { p: "Tu", f: "voudrais" }, { p: "Il/elle", f: "voudrait" }, { p: "Nous", f: "voudrions" }, { p: "Vous", f: "voudriez" }, { p: "Ils/elles", f: "voudraient" }],
+                    "Conditionnel passé": [{ p: "J'", f: "aurais voulu" }, { p: "Tu", f: "aurais voulu" }, { p: "Il/elle", f: "aurait voulu" }, { p: "Nous", f: "aurions voulu" }, { p: "Vous", f: "auriez voulu" }, { p: "Ils/elles", f: "auraient voulu" }],
+                    "Subjonctif présent": [{ p: "que Je", f: "veuille" }, { p: "que Tu", f: "veuilles" }, { p: "qu'Il/elle", f: "veuille" }, { p: "que Nous", f: "voulions" }, { p: "que Vous", f: "vouliez" }, { p: "qu'Ils/elles", f: "veuillent" }],
+                    "Subjonctif passé": [{ p: "que J'", f: "aie voulu" }, { p: "que Tu", f: "aies voulu" }, { p: "qu'Il/elle", f: "ait voulu" }, { p: "que Nous", f: "ayons voulu" }, { p: "que Vous", f: "ayez voulu" }, { p: "qu'Ils/elles", f: "aient voulu" }]
+                }
+            },
+            {
+                verb: "Savoir",
+                tenses: {
+                    "Présent": [{ p: "Je", f: "sais" }, { p: "Tu", f: "sais" }, { p: "Il/elle", f: "sait" }, { p: "Nous", f: "savons" }, { p: "Vous", f: "savez" }, { p: "Ils/elles", f: "savent" }],
+                    "Passé composé": [{ p: "J'", f: "ai su" }, { p: "Tu", f: "as su" }, { p: "Il/elle", f: "a su" }, { p: "Nous", f: "avons su" }, { p: "Vous", f: "avez su" }, { p: "Ils/elles", f: "ont su" }],
+                    "Futur proche": [{ p: "Je", f: "vais savoir" }, { p: "Tu", f: "vas savoir" }, { p: "Il/elle", f: "va savoir" }, { p: "Nous", f: "allons savoir" }, { p: "Vous", f: "allez savoir" }, { p: "Ils/elles", f: "vont savoir" }],
+                    "Futur simple": [{ p: "Je", f: "saurai" }, { p: "Tu", f: "sauras" }, { p: "Il/elle", f: "saura" }, { p: "Nous", f: "saurons" }, { p: "Vous", f: "saurez" }, { p: "Ils/elles", f: "sauront" }],
+                    "Imparfait": [{ p: "Je", f: "savais" }, { p: "Tu", f: "savais" }, { p: "Il/elle", f: "savait" }, { p: "Nous", f: "savions" }, { p: "Vous", f: "saviez" }, { p: "Ils/elles", f: "savaient" }],
+                    "Conditionnel présent": [{ p: "Je", f: "saurais" }, { p: "Tu", f: "saurais" }, { p: "Il/elle", f: "saurait" }, { p: "Nous", f: "saurions" }, { p: "Vous", f: "sauriez" }, { p: "Ils/elles", f: "sauraient" }],
+                    "Conditionnel passé": [{ p: "J'", f: "aurais su" }, { p: "Tu", f: "aurais su" }, { p: "Il/elle", f: "aurait su" }, { p: "Nous", f: "aurions su" }, { p: "Vous", f: "auriez su" }, { p: "Ils/elles", f: "auraient su" }],
+                    "Subjonctif présent": [{ p: "que Je", f: "sache" }, { p: "que Tu", f: "saches" }, { p: "qu'Il/elle", f: "sache" }, { p: "que Nous", f: "sachions" }, { p: "que Vous", f: "sachiez" }, { p: "qu'Ils/elles", f: "sachent" }],
+                    "Subjonctif passé": [{ p: "que J'", f: "aie su" }, { p: "que Tu", f: "aies su" }, { p: "qu'Il/elle", f: "ait su" }, { p: "que Nous", f: "ayons su" }, { p: "que Vous", f: "ayez su" }, { p: "qu'Ils/elles", f: "aient su" }]
+                }
+            }
+        ];
+
+        const card = document.getElementById('quiz-card');
+        const verbSelect = document.getElementById('verb-select');
+        const tenseSelect = document.getElementById('tense-select');
+        
+        let currentVerb = {};
+        let currentTense = "";
+        
+        // NEU: Status für den Verlauf
+        let historyStack = [];
+        let currentCardState = null;
+
+        let recognition;
+        let isListening = false;
+        let globalAudioStream = null;
+
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.lang = 'fr-FR';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onstart = () => {
+                isListening = true;
+                document.getElementById('voice-btn').classList.add('recording');
+                document.getElementById('voice-btn').innerText = "Ich höre...";
+                document.getElementById('speech-transcript').innerText = "Formen laut aufsagen...";
+            };
+
+            recognition.onresult = (event) => {
+                const resultText = event.results[0][0].transcript.toLowerCase();
+                document.getElementById('speech-transcript').innerText = `Gehört: "${resultText}"`;
+                checkVoiceAnswer(resultText);
+            };
+
+            recognition.onerror = () => {
+                document.getElementById('speech-transcript').innerText = "Fehler. Bitte noch einmal versuchen.";
+                stopListening();
+            };
+
+            recognition.onend = () => {
+                stopListening();
+            };
+        } else {
+            document.getElementById('voice-btn').disabled = true;
+            document.getElementById('speech-transcript').innerText = "Browser unterstützt keine Spracherkennung.";
+        }
+
+        async function toggleListening(event) {
+            event.stopPropagation();
+            if (isListening) {
+                recognition.stop();
+            } else {
+                if (!globalAudioStream && navigator.mediaDevices) {
+                    try {
+                        globalAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    } catch (err) {
+                        document.getElementById('speech-transcript').innerText = "Mikrofon-Zugriff verweigert.";
+                        return;
+                    }
+                }
+                card.classList.remove('flipped');
+                resetFeedback();
+                recognition.start();
+            }
+        }
+
+        function stopListening() {
+            isListening = false;
+            document.getElementById('voice-btn').classList.remove('recording');
+            document.getElementById('voice-btn').innerText = "Antwort einsprechen";
+        }
+
+        function playPronunciation(event) {
+            event.stopPropagation(); 
+            if (!('speechSynthesis' in window)) return;
+
+            let textToSpeak = "";
+            currentVerb.tenses[currentTense].forEach(item => {
+                let pronoun = item.p;
+                let form = item.f;
+                
+                if (pronoun === "J'") {
+                    textToSpeak += "J'" + form + ". ";
+                } else if (pronoun === "qu'Il/elle") {
+                     textToSpeak += "qu'il " + form + ". "; 
+                } else if (pronoun === "que J'") {
+                     textToSpeak += "que j'" + form + ". ";
+                } else {
+                    let simplePronoun = pronoun.split('/')[0]; 
+                    textToSpeak += simplePronoun + " " + form + ". ";
+                }
+            });
+
+            const utterance = new SpeechSynthesisUtterance(textToSpeak);
+            utterance.lang = 'fr-FR'; 
+            utterance.rate = 0.85; 
+            
+            window.speechSynthesis.cancel(); 
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function flipCard() {
+            card.classList.toggle('flipped');
+        }
+
+        function resetFeedback() {
+            document.getElementById('front-face').classList.remove('correct', 'wrong');
+            document.getElementById('back-face').classList.remove('correct', 'wrong');
+        }
+
+        function checkVoiceAnswer(spokenText) {
+            const cleanSpoken = spokenText.replace(/[,.\s]/g, '');
+            const correctForms = currentVerb.tenses[currentTense].map(item => item.f.toLowerCase().replace(/[\s']/g, ''));
+            
+            let matchCount = 0;
+            correctForms.forEach(form => {
+                if (cleanSpoken.includes(form)) {
+                    matchCount++;
+                }
+            });
+
+            const isCorrect = matchCount >= 4;
+            const frontFace = document.getElementById('front-face');
+            const backFace = document.getElementById('back-face');
+
+            if (isCorrect) {
+                frontFace.classList.add('correct');
+                backFace.classList.add('correct');
+                document.getElementById('speech-transcript').innerHTML = "<span style='color: var(--neon-jade); font-weight:bold;'>Richtig! Très bien.</span>";
+            } else {
+                frontFace.classList.add('wrong');
+                backFace.classList.add('wrong');
+                document.getElementById('speech-transcript').innerHTML = "<span style='color: var(--neon-red); font-weight:bold;'>Nicht ganz richtig. Siehe Rückseite:</span>";
+            }
+
+            setTimeout(() => {
+                card.classList.add('flipped');
+            }, 800);
+        }
+
+        // UI-Update Logik ausgelagert, um sie in nextCard und prevCard wiederverwenden zu können
+        function updateCardUI() {
+            document.getElementById('front-verb').innerText = currentVerb.verb;
+            document.getElementById('front-tense').innerText = currentTense;
+            
+            document.getElementById('back-verb-title').innerText = currentVerb.verb;
+            document.getElementById('back-tense-title').innerText = `(${currentTense})`;
+            
+            const conjugationsContainer = document.getElementById('back-conjugations');
+            conjugationsContainer.innerHTML = ""; 
+            
+            currentVerb.tenses[currentTense].forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'conjugation-row';
+                row.innerHTML = `
+                    <span class="pronoun">${item.p}</span>
+                    <span class="conjugated-form">${item.f}</span>
+                `;
+                conjugationsContainer.appendChild(row);
+            });
+
+            const grammarContainer = document.getElementById('grammar-container');
+            const ruleData = grammarRules[currentTense];
+            if(ruleData) {
+                grammarContainer.innerHTML = `
+                    <strong>Grammatik-Regel:</strong> ${ruleData.rule}
+                    <div class="example">Ex: "${ruleData.example}"</div>
+                `;
+            } else {
+                grammarContainer.innerHTML = "";
+            }
+        }
+
+        // Prüft, ob der "Vorherige"-Button aktiv sein soll
+        function checkPrevButtonState() {
+            const prevBtn = document.getElementById('prev-btn');
+            prevBtn.disabled = historyStack.length === 0;
+        }
+
+        // NEU: Funktion für die vorherige Karte
+        function prevCard(event) {
+            if (event) event.stopPropagation();
+            if (historyStack.length === 0) return;
+
+            card.classList.remove('flipped');
+            resetFeedback();
+            document.getElementById('speech-transcript').innerText = "Bereit...";
+            window.speechSynthesis.cancel();
+
+            setTimeout(() => {
+                // Letzte Karte aus dem Verlauf holen und anzeigen
+                const prevState = historyStack.pop();
+                currentVerb = verbData.find(v => v.verb === prevState.verb);
+                currentTense = prevState.tense;
+                currentCardState = { verb: currentVerb.verb, tense: currentTense };
+                
+                updateCardUI();
+                checkPrevButtonState();
+            }, card.classList.contains('flipped') ? 300 : 0);
+        }
+
+        function nextCard(event) {
+            if(event) event.stopPropagation(); 
+            card.classList.remove('flipped');
+            resetFeedback();
+            document.getElementById('speech-transcript').innerText = "Bereit...";
+            window.speechSynthesis.cancel(); 
+            
+            setTimeout(() => {
+                // Aktuelle Karte in den Verlauf speichern (falls es eine gibt)
+                if (currentCardState) {
+                    historyStack.push(currentCardState);
+                }
+
+                const selectedVerbName = verbSelect.value;
+                const selectedTenseName = tenseSelect.value;
+
+                // Verb bestimmen
+                if (selectedVerbName === 'random') {
+                    const randomVerbIdx = Math.floor(Math.random() * verbData.length);
+                    currentVerb = verbData[randomVerbIdx];
+                } else {
+                    currentVerb = verbData.find(v => v.verb === selectedVerbName);
+                }
+                
+                // Zeitform bestimmen
+                const tenses = Object.keys(currentVerb.tenses);
+                if (selectedTenseName === 'random') {
+                    const randomTenseIdx = Math.floor(Math.random() * tenses.length);
+                    currentTense = tenses[randomTenseIdx];
+                } else {
+                    currentTense = selectedTenseName;
+                }
+                
+                // Aktuellen Status für den Verlauf festhalten
+                currentCardState = { verb: currentVerb.verb, tense: currentTense };
+
+                updateCardUI();
+                checkPrevButtonState();
+
+            }, card.classList.contains('flipped') ? 300 : 0);
+        }
+
+        // App laden
+        nextCard();
+    </script>
+</body>
+</html>
